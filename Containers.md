@@ -2,6 +2,7 @@
 
 <a href='https://github.com/andrusw/Azure/wiki/Containers#setup'>Setup</a><br/>
 <a href='https://github.com/andrusw/Azure/wiki/Containers#create-image'>Create Image</a><br/>
+<a href='https://github.com/andrusw/Azure/wiki/Containers#azure'>Azure</a><br/>
 
 
 
@@ -87,3 +88,47 @@ docker run -it --name <containerName> <imageName>
 ```
 
 ![Docker Root Login](https://github.com/andrusw/Azure/blob/master/images/dockerrootlogin.png)
+
+# Azure
+
+If you need to, install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest) or [Azure Powershell](https://docs.microsoft.com/en-us/powershell/azure/overview?view=azps-1.1.0)
+
+```powershell
+#opens a browser window to login
+az login
+
+#open a list of subscriptions, if you have more than one
+az account list --output table
+
+#set the subscription to use
+az account set --subscription "xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+#create a resource group to store everything in (replace myDockerResGrp and westus)
+az group create --name myDockerResGrp --location westus
+
+#create a Azure Container Repository to store your image in (replace myDockerResGrp and myACR) 
+az acr create --resource-group myDockerResGrp --name myACR--sku Basic --admin-enabled true
+
+#login into your ACR
+az acr login --name myACR
+
+#query to get loginserver info (results should be like: "myACR.azurecr.io")
+az acr show --name myACR--query loginServer
+
+#query for password to login server
+az acr credential show --name myACR --query "passwords[0].value"
+
+#tag the docker image you want to push to the repository, which will make a new one
+docker tag myAppImage:v1 myACR.azurecr.io/myAppImage:v1
+
+#tell docker to push the image to Azure
+docker push myACR.azurecr.io/myAppImage:v1
+
+#verify image was uploaded
+az acr repository list --name myACR --output table
+
+#create a container instance and container with the image (replace myContainer, xxx (password for login server), and uniqueDNSName 
+az container create --resource-group myDockerResGrp --name myContainer --image myACR.azurecr.io/myAppImage:v1 --cpu 1 --memory 1 --registry-login-server myACR.azurecr.io --registry-username myACR --registry-password xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx --dns-name-label
+uniqueDNSName --ports 80
+
+```
