@@ -133,4 +133,7 @@ az acr repository list --name myACR --output table
 az container create --resource-group myDockerResGrp --name myContainer --image myACR.azurecr.io/myAppImage:v1 --cpu 1 --memory 1 --registry-login-server myACR.azurecr.io --registry-username myACR --registry-password xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx --dns-name-label
 uniqueDNSName --ports 80
 
+#view logging file
+az container logs --resource-group myDockerResGrp --name myContainer
+
 ```
