@@ -22,8 +22,63 @@
 2. In powershell run: `docker pull microsoft/dotnet` to get all available images from Microsoft.
 
 3. Create a DockerFile. 
-   1. This could be done in Visual Studio by right clicking on the project > Add > Container Orchestrator Support. Then select "**Docker Compose**"
+   * This could be done in Visual Studio by right clicking on the project > Add > Container Orchestrator Support. Then select "**Docker Compose**" More Info:[VS Docker Setup Info](https://docs.microsoft.com/en-us/aspnet/core/host-and-deploy/docker/visual-studio-tools-for-docker?view=aspnetcore-2.2)
+
 ![Visual Studio add DockerFile](https://github.com/andrusw/Azure/blob/master/images/VSDockerFile.png)
-   2. Or manually create, which ends up being less of a headache. [DockerFile Example](https://github.com/andrusw/Azure/blob/master/Containers/dukenukemquotes/dukenukemquotes/DockerFile)
+
+   ### -or- 
+
+   * Manually create, which ends up being less of a headache. Just drop the file in the same level as the .csproj [DockerFile Example](https://github.com/andrusw/Azure/blob/master/Containers/dukenukemquotes/dukenukemquotes/DockerFile)
+
+4. Build. Compile the code to produce your dll and then in powershell:
+  
+```powershell 
+#build using the dockerfile, replace <tag> with something like: dev, prod, v1, etc...
+> docker build -t <tag> . 
+```
 
 
+   Results:
+>    Sending build context to Docker daemon   1.97MB<br/>
+>    Step 1/5 : FROM microsoft/dotnet:1.1-runtime AS base<br/>
+>     ---> 04df21c954d0<br/>
+>    Step 2/5 : WORKDIR /app<br/>
+>     ---> Using cache<br/>
+>     ---> 55f8f932b5f5<br/>
+>    Step 3/5 : COPY /bin/Debug/netcoreapp1.1/publish/ .<br/>
+>     ---> Using cache<br/>
+>     ---> b70242b0f3db<br/>
+>    Step 4/5 : COPY quotes.json .<br/>
+>     ---> Using cache<br/>
+>     ---> 9e95037d294c<br/>
+>    Step 5/5 : ENTRYPOINT ["dotnet", "dukenukemquotes.dll"]<br/>
+>     ---> Using cache<br/>
+>     ---> a0a5ac02681e<br/>
+>    Successfully built a0a5ac02681e<br/>
+>    Successfully tagged duke:latest<br/>
+>    SECURITY WARNING: You are building a Docker image from Windows against a non-Windows Docker host. All files and   directories added to build context will have '-rwxr-xr-x' permissions. It is recommended to double check and reset permissions for sensitive files and directories.
+
+Verify the image was created:
+```powershell
+#List all images
+docker image --all
+```
+
+Results:
+> REPOSITORY                                    TAG                 IMAGE ID            CREATED             SIZE<br/>
+> duke                                          latest              a0a5ac02681e        17 hours ago        253MB<br/>
+  
+Build the container and run it. 
+
+```powershell
+#Create container replace <containerName> with something unique, and used newly created image name (e.g. duke)
+docker run --name <containerName> <imageName>
+```
+
+To login into the container using an interactive terminal:
+
+```powershell
+docker run -it --name <containerName> <imageName>
+```
+
+![Docker Root Login](https://github.com/andrusw/Azure/blob/master/images/dockerrootlogin.png)
