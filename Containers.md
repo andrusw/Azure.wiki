@@ -71,9 +71,11 @@ docker image --all
 ```
 
 Results:
-> REPOSITORY                                    TAG                 IMAGE ID            CREATED             SIZE<br/>
-> duke                                          latest              a0a5ac02681e        17 hours ago        253MB<br/>
-  
+<table>
+<tr><td>REPOSITORY</td><td>TAG</td><td>IMAGE ID</td><td>CREATED</td><td>SIZE</td></tr>
+<tr><td>duke</td><td>latest</td><td>a0a5ac02681e</td><td>17 hours ago</td><td>253MB</td></tr>
+</table>
+ 
 Build the container and run it. 
 
 ```powershell
